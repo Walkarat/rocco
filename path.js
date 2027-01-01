@@ -8,7 +8,7 @@ const isOpen=g=>S.path==='all'||!!S.force?.[g]||(NEED[g]||[]).every(([k,n])=>lv(
 const openGames=()=>Object.keys(G).filter(isOpen);
 function newlyOpen(){const now=openGames(),old=S.open||now;S.open=now;save();return now.filter(g=>!old.includes(g))}
 const STEPS={ // ce que l'enfant fait à chaque niveau (affiché aux parents)
-  chemin:['Tout droit, 2 flèches','Tout droit, 3 ou 4 flèches','Un virage','Un virage et un rocher','Contourner des rochers','Plus grand terrain','Ramasser une pièce en route','Deux pièces, grand terrain','Répéter : une flèche vaut 2, 3 ou 4 pas','Répéter, avec des virages'],
+  chemin:['Sauver deux amis','Le trampoline','Un poursuivant !','Prévoir son chemin avant de partir','La clé ou le tourbillon','Prévoir avec un trampoline ou un tourbillon','Trois amis et un poursuivant','Prévoir un long trajet','Répéter : une flèche vaut 2, 3 ou 4 pas','Le grand plan : tout à la fois'],
   alphabet:['Écoute libre : il touche, Rocco nomme'],
   chasse:['2 lettres au choix','2 lettres','3 lettres','3 lettres, dont une qui se ressemble','4 lettres','5 lettres qui se ressemblent','Retrouver la minuscule, 4 lettres','Minuscules qui se ressemblent : b, d, p, q'],
   son:['2 images, sons très différents','2 images','3 images','3 images','3 images, sons proches','4 images, sons proches','Les rimes, 3 images','Les rimes, 4 images'],

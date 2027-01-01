@@ -1,6 +1,6 @@
 // Navigation : accueil, mondes, parties, cadeaux, au revoir.
 const WORLDS={savane:['Lettres','lion','A'],circuit:['Mots','course','MO'],volcan:['Compter','trex','3'],espace:['Nombres','fusee','1 2 3']};
-const NAMES={alphabet:'Alphabet',chasse:'Trouver la lettre',son:'Premier son',tamtam:'Syllabes au tambour',trace:'Tracer les lettres',fusion:'Coller deux lettres',mots:'Écrire les mots',lire:'Lire un mot',compter:'Compter',nourrir:'Nourrir Rocco',plus:'Plus ou moins',flash:"D'un coup d'œil",ordre:'Ranger les nombres',addition:'Ajouter',chiffres:'Tracer les chiffres',motif:'La suite',chemin:'Le chemin de Rocco'};
+const NAMES={alphabet:'Alphabet',chasse:'Trouver la lettre',son:'Premier son',tamtam:'Syllabes au tambour',trace:'Tracer les lettres',fusion:'Coller deux lettres',mots:'Écrire les mots',lire:'Lire un mot',compter:'Compter',nourrir:'Nourrir Rocco',plus:'Plus ou moins',flash:"D'un coup d'œil",ordre:'Ranger les nombres',addition:'Ajouter',chiffres:'Tracer les chiffres',motif:'La suite',chemin:'Sauve les amis'};
 let greeted=false;
 function start(){
   show(`${scene('circuit')}<button class="splash" id="sp" aria-label="Commencer"><h1>Rocco l'explorateur</h1>${RIDER}<span class="play">${ui('next')}</span></button>`,'splashpage');
@@ -10,7 +10,7 @@ function home(){
   if(timeUp())return bye();clockOn=true;
   show(`<div class="quad">${Object.entries(WORLDS).map(([w,[t,a,s]])=>`<button class="q" data-w="${w}">${scene(w)}<span class="who">${wd(a)}<b>${s}</b></span><em>${t}</em></button>`).join('')}</div>
   <button class="adv" aria-label="L'aventure de Rocco">${RIDER}<span class="play">${ui('next')}</span></button>
-  ${S.rt?`<button class="rb racer" id="rc" aria-label="La course de Rocco">${carImg(S.race.car)}</button>`:''}<button class="rb books" id="bo" aria-label="Les histoires">${ic('open-book')}</button><button class="rb prg ${S.seen.chemin?'':'neuf'}" id="ch" aria-label="Le chemin de Rocco">${G.chemin.ico()}</button><button class="rb tl" id="al" aria-label="Collection">${ic('wrapped-gift')}</button><button class="rb tr lock" id="pk" aria-label="Espace parents">${ui('lock')}</button>`,'homepage');
+  ${S.rt?`<button class="rb racer" id="rc" aria-label="La course de Rocco">${carImg(S.race.car)}</button>`:''}<button class="rb books" id="bo" aria-label="Les histoires">${ic('open-book')}</button><button class="rb prg ${S.seen.chemin?'':'neuf'}" id="ch" aria-label="Sauve les amis">${G.chemin.ico()}</button><button class="rb tl" id="al" aria-label="Collection">${ic('wrapped-gift')}</button><button class="rb tr lock" id="pk" aria-label="Espace parents">${ui('lock')}</button>`,'homepage');
   $$('[data-w]').forEach(b=>tap(b,()=>world(b.dataset.w)));tap($('.adv'),adventure);tap($('#al'),()=>album());tap($('#bo'),library);tap($('#ch'),()=>play('chemin'));tap($('#rc'),()=>garage());tap($('#pk'),()=>gate(()=>parents()));
   say(greeted?'welcome':['hello',100,'nom']);greeted=true;
 }

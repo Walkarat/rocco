@@ -108,7 +108,7 @@ function choice(items,key){ // revoit plus souvent ce qui est fragile
 }
 function learned(key,first){if(!key)return;const v=S.m[key]||0;S.m[key]=Math.max(0,Math.min(5,first?v+1:v-1))}
 const lv=g=>ctx.demo&&ctx.g===g?0:Math.min(roof(g),Math.floor((S.lv[g]||0)+1e-9)); // la démonstration est toujours au plus facile
-function level(g,first){S.lv[g]=Math.max(0,Math.min(Math.max(roof(g),Math.min(last(g),S.lv[g]||0)),(S.lv[g]||0)+(first?.2:-.3)))}
+function level(g,first){S.lv[g]=Math.max(0,Math.min(Math.max(roof(g),Math.min(last(g),S.lv[g]||0)),(S.lv[g]||0)+(first?(g==='chemin'?.34:.2):-.3)))}
 const LOOK={O:'QCG',Q:'OCG',C:'OGQ',G:'COQ',M:'NWV',N:'MHZ',W:'MVN',V:'UYW',U:'VJO',E:'FHL',F:'EPT',P:'BRF',B:'PRD',R:'PBK',D:'OBP',I:'LTJ',L:'IET',T:'IFL',J:'ULI',K:'XRH',X:'KYV',Y:'VXT',Z:'NSX',S:'ZGC',A:'VHR',H:'NMK'};
 const disp=l=>S.casse==='min'?l.toLowerCase():S.casse==='duo'&&/[A-Z]/.test(l)?l+l.toLowerCase():l;
 const dispw=w=>S.casse==='min'?w.toLowerCase():w;
