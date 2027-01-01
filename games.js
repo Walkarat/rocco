@@ -1,10 +1,10 @@
-// Les seize jeux. Chaque jeu : icône + round(ctx) qui renvoie [clé apprise, réussi du premier coup].
+// Les jeux. Chaque jeu : icône + round(ctx) qui renvoie [clé apprise, réussi du premier coup].
 let ctx={};
 const stage=()=>$('#stage'),put=h=>{stage().innerHTML=h;return stage()};
 const numOpts=(n,k,max)=>{const near=shuffle(range(Math.max(1,n-3),Math.min(max,n+3)).filter(x=>x!==n)).slice(0,k-1);return shuffle([n,...near])};
-const dots=n=>`<small>${'<i></i>'.repeat(n)}</small>`;
+const dots=n=>n>10?'':`<small>${'<i></i>'.repeat(n)}</small>`;
 const numeral=n=>`<b class="big">${n}</b>${dots(n)}`;
-const nopt=g=>[2,2,3,3,4,4][lv(g)]; // nombre de réponses proposées
+const nopt=g=>[2,2,3,3,4,4][Math.min(5,lv(g))]; // nombre de réponses proposées
 const recount=()=>{const el=$$('.pile span,.eggs .ic,.wag');$('.nest')?.classList.remove('hide');return['recompte',...el.flatMap((x,i)=>[()=>x.animate([{transform:'none'},{transform:'translateY(-18%) scale(1.15)'},{transform:'none'}],480),'d_'+(i+1),80])]}; // une erreur : on recompte ensemble
 const askNum=async(n,g,prompt,max=S.max)=>{const opts=numOpts(n,nopt(g),Math.max(Math.min(max,n+3),n+1)),a=$('.answers');a.innerHTML=optn(opts,numeral,'nums');a.classList.toggle('help',lv(g)<3);return choose({box:stage(),opts,good:n,prompt,wrong:recount})};
 const word=w=>FR.words[w];
@@ -81,7 +81,7 @@ tamtam:{w:'savane',ico:()=>ic('drum'),async round(){
 }},
 /* ---------- circuit : écrire et lire ---------- */
 trace:{w:'circuit',ico:()=>`<svg viewBox="0 0 100 100"><path d="M74 26C66 10 28 10 28 32C28 52 76 46 76 68C76 92 32 90 24 72" fill="none" stroke="#434b5c" stroke-width="20" stroke-linecap="round"/><g transform="translate(74 27) rotate(-120) scale(1.700)">${TOPMOTO}</g></svg>`,async round(){
-  const l=choice(grow(TRACE,'e',4),x=>'e'+x);await traceRound(l,'n_'+l);await say(praise(),150,'c_'+l);return['e'+l,true];
+  const l=choice(grow(TRACE,'e',big0(4)),x=>'e'+x);await traceRound(l,'n_'+l);await say(praise(),150,'c_'+l);return['e'+l,true];
 }},
 fusion:{w:'circuit',ico:()=>'<b class="gl">M+A</b>',async round(){
   const{cons,vow}=FR.sylls,F=lv('fusion'),C=cons.slice(0,[1,2,4,6,9,11][F]),V=F?vow:['A','O'],all=C.flatMap(c=>V.map(v=>c+v)),y=choice(all,x=>'y'+x);
@@ -116,7 +116,7 @@ lire:{w:'circuit',ico:()=>ic('open-book'),async round(){
 }},
 /* ---------- volcan : compter ---------- */
 compter:{w:'volcan',ico:()=>`${ic('t-rex')}<b class="tag">3</b>`,async round(){
-  const n=choice(range([1,1,2,3,4,4][lv('compter')],Math.min(S.max,[3,3,5,6,8,S.max][lv('compter')])),x=>'c'+x),w=pick(herd.volcan);
+  const n=choice(range([1,1,2,3,4,4][lv('compter')],Math.min(S.max,[3,3,5,6,8,20][lv('compter')])),x=>'c'+x),w=pick(herd.volcan);
   put(`<div class="col"><div class="field">${pile(w,n)}</div><div class="answers"></div></div>`);
   ctx.repeat=()=>say('compter');if(!ctx.demo)ctx.repeat();let c=0;const sp=$$('.pile span');ctx.hint=()=>c<n?sp[c]:null;
   await live(new Promise(done=>sp.forEach(s=>tap(s,()=>{if(s.dataset.n)return;c++;s.dataset.n=c;s.classList.add('cnt');sfx.pop();const p=say('d_'+c);if(c===n)p.then(()=>done())}))));
@@ -147,7 +147,7 @@ flash:{w:'volcan',ico:()=>ic('nest-with-eggs'),async round(){
 }},
 /* ---------- espace : nombres ---------- */
 ordre:{w:'espace',ico:()=>ic('rocket'),async round(){
-  const L=lv('ordre'),len=Math.min([3,3,4,5,5,7][L],S.max),from=L>3?1+rnd(Math.max(1,S.max-len+1)):1,ns=range(from,from+len-1),mix=shuffle(ns);
+  const L=lv('ordre'),len=Math.min([3,3,4,5,5,7][L],S.max),from=L>3?1+rnd(Math.max(1,Math.min(S.max,20)-len+1)):1,ns=range(from,from+len-1),mix=shuffle(ns);
   put(`<div class="launch"><div class="ship">${ic('rocket')}<i class="fire"></i></div><div class="steps">${ns.map(()=>'<span></span>').join('')}</div><div class="planets">${mix.map((n,i)=>`<button style="--c:${['#ff8a4c','#4fd0d6','#ffd34d','#ff7d8c','#8ee07a'][i%5]};--d:${i}">${n}</button>`).join('')}</div></div>`);
   const st=$$('.steps span'),bs=$$('.planets button');let k=0,miss=0,bad=0;st[0].classList.add('cur');ctx.repeat=()=>say('ordre',150,'qd_'+ns[k]);if(!ctx.demo)say('ordre',150,'qd_'+ns[0]);ctx.hint=()=>k<ns.length?bs[mix.indexOf(ns[k])]:null;
   await live(new Promise(done=>bs.forEach((b,i)=>tap(b,()=>{if(b.disabled)return;if(mix[i]!==ns[k]){miss++;bad++;sfx.no();b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500);if(bad>(L<2?0:1))bs[mix.indexOf(ns[k])].classList.add('hint');say('qd_'+ns[k]);return}

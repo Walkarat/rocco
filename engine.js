@@ -7,6 +7,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 
 /* ---- mémoire locale ---- */
+let NEW=true;try{NEW=!localStorage.getItem('rocco')}catch{}
 const S=Object.assign({prenom:'',casse:'maj',max:10,mins:15,m:{},lv:{},stick:[],time:{},bonus:{},met:0},(()=>{try{return JSON.parse(localStorage.getItem('rocco'))||{}}catch{return{}}})());
 const save=()=>{try{localStorage.setItem('rocco',JSON.stringify(S))}catch{}};
 const timeUp=()=>S.mins>0&&(S.time[today()]||0)>=(S.mins+(S.bonus[today()]||0))*60;
@@ -59,7 +60,7 @@ function parts(k){
   if(p==='add')return['d_'+a,'b_plus','d_'+b,'b_comb'];
   return null;
 }
-const resolve=k=>{if(typeof k!=='string'||custom.has(k))return[k];const p=parts(k);return p&&p.every(x=>custom.has(x))?p:[k]};
+const resolve=k=>{if(typeof k!=='string'||custom.has(k))return[k];const p=parts(k);return p&&(p.every(x=>custom.has(x))||!AUDIO[k])?p:[k]};
 let voice=null,turn=0;
 function hush(){turn++;try{voice?.stop()}catch{}voice=null;document.body.classList.remove('talk')}
 function say(...ks){ // enchaîne des clips ; un nombre = une pause en ms
@@ -97,7 +98,8 @@ const praise=()=>'p'+(1+rnd(8));
 const ORDER='AMOLIRSTPUVENDBFCJKGZHQXYW'.split('');
 const TRACE='ILTHFEVXNMAKZYWOCUJDPBRSGQ'.split(''); // du trait droit aux courbes
 const grow=(all,pre,start)=>all.slice(0,start+all.filter(x=>(S.m[pre+x]||0)>=2).length); // le lot s'agrandit avec les réussites
-const letters=()=>{const p=plain(S.prenom)[0];return grow(p?[p,...ORDER.filter(l=>l!==p)]:ORDER,'l',4)}; // on commence par l'initiale de son prénom
+const big0=n=>S.age==='g'?Math.max(n,16):n;
+const letters=()=>{const p=plain(S.prenom)[0];return grow(p?[p,...ORDER.filter(l=>l!==p)]:ORDER,'l',big0(4))}; // on commence par l'initiale de son prénom
 const recent=[];
 function choice(items,key){ // revoit plus souvent ce qui est fragile
   let pool=items.filter(i=>!recent.includes(key(i)));if(!pool.length)pool=items;
@@ -105,8 +107,8 @@ function choice(items,key){ // revoit plus souvent ce qui est fragile
   recent.push(key(pool[j]));if(recent.length>4)recent.shift();return pool[j];
 }
 function learned(key,first){if(!key)return;const v=S.m[key]||0;S.m[key]=Math.max(0,Math.min(5,first?v+1:v-1))}
-const lv=g=>ctx.demo&&ctx.g===g?0:Math.min(5,Math.floor((S.lv[g]||0)+1e-9)); // la démonstration est toujours au plus facile
-function level(g,first){S.lv[g]=Math.max(0,Math.min(5,(S.lv[g]||0)+(first?.2:-.3)))}
+const lv=g=>ctx.demo&&ctx.g===g?0:Math.min(roof(g),Math.floor((S.lv[g]||0)+1e-9)); // la démonstration est toujours au plus facile
+function level(g,first){S.lv[g]=Math.max(0,Math.min(Math.max(roof(g),Math.min(last(g),S.lv[g]||0)),(S.lv[g]||0)+(first?.2:-.3)))}
 const LOOK={O:'QCG',Q:'OCG',C:'OGQ',G:'COQ',M:'NWV',N:'MHZ',W:'MVN',V:'UYW',U:'VJO',E:'FHL',F:'EPT',P:'BRF',B:'PRD',R:'PBK',D:'OBP',I:'LTJ',L:'IET',T:'IFL',J:'ULI',K:'XRH',X:'KYV',Y:'VXT',Z:'NSX',S:'ZGC',A:'VHR',H:'NMK'};
 const disp=l=>S.casse==='min'?l.toLowerCase():S.casse==='duo'&&/[A-Z]/.test(l)?l+l.toLowerCase():l;
 const dispw=w=>S.casse==='min'?w.toLowerCase():w;
